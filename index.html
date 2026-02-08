@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSCR Auth Test</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 16px; }
+      pre { white-space: pre-wrap; word-break: break-word; background:#111; color:#0f0; padding:12px; border-radius:8px; }
+      button { padding: 10px 12px; font-size: 16px; }
+    </style>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <h2>CSCR Auth Test</h2>
+    <button id="btn">Auth</button>
+    <p><b>Backend:</b> <span id="backend"></span></p>
+    <p><b>initData length:</b> <span id="len"></span></p>
+    <pre id="out">Click "Auth"</pre>
+
+    <script>
+      const BACKEND = "https://csc-reward-backend.scs-core.workers.dev";
+      document.getElementById("backend").textContent = BACKEND;
+
+      const tg = window.Telegram?.WebApp;
+      const initData = tg?.initData || "";
+      document.getElementById("len").textContent = String(initData.length);
+
+      // Make UI look native-ish
+      try { tg?.ready(); tg?.expand(); } catch(e) {}
+
+      document.getElementById("btn").onclick = async () => {
+        const out = document.getElementById("out");
+        out.textContent = "Sending /api/auth ...";
+
+        try {
+          const r = await fetch(BACKEND + "/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initData })
+          });
+          const j = await r.json();
+          out.textContent = JSON.stringify(j, null, 2);
+        } catch (e) {
+          out.textContent = "Error: " + (e?.message || String(e));
+        }
+      };
+    </script>
+  </body>
+</html>
